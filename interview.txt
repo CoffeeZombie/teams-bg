@@ -1,0 +1,31 @@
+Scenario 1: The Slow Report
+
+Question: "Your application has a reporting feature that generates a summary of all orders placed in the last year. When the app launched it ran fine, but now that you have two years of data and thousands of customers, it takes several minutes to load. Users are complaining. Walk me through how you'd diagnose and fix this."
+
+Acceptable Answer: The candidate should work through a logical progression — checking whether indexes exist on the columns being queried, whether the query is doing full table scans, whether data can be paginated or pre-aggregated. Strong candidates will mention caching the report output and regenerating it on a schedule rather than on demand, or moving heavy reporting to a read replica so it doesn't impact the live database. Red flag if they jump straight to "rewrite it" without diagnosing first.
+
+Goal: To see whether the candidate understands query performance, indexing, and the difference between solving a problem at the database layer vs the application layer. It also reveals whether they think about user experience vs technical purity.
+
+Scenario 2: The Black Friday Problem
+
+Question: "Your e-commerce platform runs fine day to day, but every time there's a big sale event, the site slows to a crawl or falls over completely. You've been asked to make sure it doesn't happen again. What do you do?"
+
+Acceptable Answer: The candidate should talk about identifying the bottleneck first — is it the web servers, the database, or something else like a third-party payment API? From there they should mention horizontal scaling, load balancing, and database connection pooling. Strong candidates will bring up the idea of offloading work to queues (e.g. processing orders asynchronously rather than in the request cycle), and possibly caching product/inventory data aggressively. Even stronger if they mention load testing before the next event so you're not flying blind.
+
+Goal: To test whether the candidate understands the difference between vertical and horizontal scaling, and whether they know that the solution to performance under load isn't always "bigger server." It also reveals whether they think in terms of the whole system rather than just the code they write.
+
+Scenario 3: The Audit Trail Request
+
+Question: "A client comes to you and says they need to be able to see the full history of any record in the system — who changed it, when, and what it looked like before the change. The application wasn't built with this in mind. How do you approach it?"
+
+Acceptable Answer: The candidate should recognise there are a few valid approaches — adding an audit log table that records before/after state on changes, using database triggers, or implementing something at the application layer that intercepts writes. They should weigh the tradeoffs of each. Strong candidates will raise questions like whether this needs to be retroactive, how long history needs to be retained, and whether the audit data needs to be queryable or just stored. Bonus points if they mention event sourcing as a more structural solution and can explain the tradeoff in complexity.
+
+Goal: To see whether the candidate can retrofit a cross-cutting concern onto an existing system without requiring a full rewrite. It also tests whether they ask clarifying questions before jumping to a solution, which is a good sign of maturity.
+
+Scenario 4: The Integration That Keeps Breaking
+
+Question: "Your application relies on a third-party API to send emails. Every few weeks something goes wrong — the API is down, or it returns an unexpected error — and users stop receiving emails entirely, sometimes for hours before anyone notices. How do you make this more resilient?"
+
+Acceptable Answer: The candidate should identify that the core problem is tight coupling between the email action and the user-facing request. The fix is to decouple them — put email jobs on a queue so that if the third-party API is unavailable, jobs can be retried later without the user experiencing an error. They should also talk about implementing retries with backoff, alerting when failures spike, and dead-letter queues for jobs that can't be processed after several attempts. Strong candidates will mention the importance of idempotency so that retrying a job doesn't send duplicate emails.
+
+Goal: To test whether the candidate understands fault tolerance and the value of asynchronous processing. Many developers have used queues without really understanding why they exist — this scenario should reveal whether the candidate genuinely understands the problem they solve.
